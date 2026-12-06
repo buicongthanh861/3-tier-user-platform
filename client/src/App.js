@@ -7,9 +7,8 @@ function App() {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [role, setRole] = useState('');
-    const [editingUser, setEditingUser] = useState(null); // Thêm state cho user đang sửa
+    const [editingUser, setEditingUser] = useState(null);
 
-    // Lấy danh sách người dùng từ backend
     useEffect(() => {
         fetchUsers();
     }, []);
@@ -21,17 +20,13 @@ function App() {
             .catch(err => console.error('Lỗi khi lấy người dùng:', err));
     };
 
-    // Xử lý khi thêm người dùng
     const handleSubmit = (e) => {
         e.preventDefault();
 
-        // Nếu đang ở chế độ sửa → update
         if (editingUser) {
             fetch(`/api/users/${editingUser.id}`, {
                 method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name, email, role }),
             })
                 .then(res => res.json())
@@ -43,15 +38,10 @@ function App() {
             return;
         }
 
-        // Thêm mới
-        const newUser = { name, email, role };
-
         fetch('/api/users', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(newUser),
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, role }),
         })
             .then(res => res.json())
             .then(() => {
@@ -61,7 +51,6 @@ function App() {
             .catch(err => console.error('Lỗi khi thêm người dùng:', err));
     };
 
-    // Hàm reset form
     const resetForm = () => {
         setName('');
         setEmail('');
@@ -69,79 +58,98 @@ function App() {
         setEditingUser(null);
     };
 
-    // Xử lý sửa user
     const handleEdit = (user) => {
         setEditingUser(user);
         setName(user.name);
         setEmail(user.email);
         setRole(user.role);
-        // Scroll lên form
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    // Xử lý xóa user
     const handleDelete = (userId) => {
         if (window.confirm('Bạn có chắc muốn xóa user này?')) {
-            fetch(`/api/users/${userId}`, {
-                method: 'DELETE',
-            })
-                .then(() => {
-                    fetchUsers();
-                })
+            fetch(`/api/users/${userId}`, { method: 'DELETE' })
+                .then(() => fetchUsers())
                 .catch(err => console.error('Lỗi khi xóa:', err));
         }
     };
 
     return (
         <div className="app">
-            <div className="navbar">
-                <div className="brand">Cong Thanh DevOps00000</div>
-                <div className="nav-links">
-                    <a className="home" href="/">Trang chủ</a>
+            <nav className="navbar">
+                <div className="brand">
+                    <span className="brand-logo">CT</span>
+                    Cong Thanh DevOps
                 </div>
-            </div>
+                <a className="nav-link" href="/">Trang chủ</a>
+            </nav>
 
-            <h1>Ứng dụng quản lý người dùng</h1>
+            <main className="container">
+                <header className="page-header">
+                    <h1>Quản lý người dùng</h1>
+                    <p>{users.length} người dùng</p>
+                </header>
 
-            <div className="form-container">
-                <input
-                    type="text"
-                    placeholder="Nhập tên người dùng"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                />
-                <input
-                    type="email"
-                    placeholder="Nhập email người dùng"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                />
-                <select value={role} onChange={(e) => setRole(e.target.value)}>
-                    <option value="">Chọn vai trò</option>
-                    <option value="Admin">Quản trị viên</option>
-                    <option value="User">Người dùng</option>
-                </select>
-                <button onClick={handleSubmit}>
-                    {editingUser ? 'Cập nhật' : 'Thêm người dùng'}
-                </button>
-                {editingUser && (
-                    <button onClick={resetForm} style={{ background: '#6c757d' }}>
-                        Hủy sửa
-                    </button>
-                )}
-            </div>
+                <form className="card form" onSubmit={handleSubmit}>
+                    <h2>{editingUser ? 'Sửa người dùng' : 'Thêm người dùng mới'}</h2>
+                    <div className="form-grid">
+                        <input
+                            type="text"
+                            placeholder="Tên người dùng"
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            required
+                        />
+                        <input
+                            type="email"
+                            placeholder="Email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
+                        />
+                        <select value={role} onChange={(e) => setRole(e.target.value)} required>
+                            <option value="">Chọn vai trò</option>
+                            <option value="Admin">Quản trị viên</option>
+                            <option value="User">Người dùng</option>
+                        </select>
+                    </div>
+                    <div className="form-actions">
+                        {editingUser && (
+                            <button type="button" className="btn btn-ghost" onClick={resetForm}>
+                                Hủy
+                            </button>
+                        )}
+                        <button type="submit" className="btn btn-primary">
+                            {editingUser ? 'Cập nhật' : 'Thêm người dùng'}
+                        </button>
+                    </div>
+                </form>
 
-            <ul className="user-list">
-                {users.map(user => (
-                    <li key={user.id} className="user-item">
-                        <span>{user.name} ({user.email}) - {user.role}</span>
-                        <div className="edit-container">
-                            <button onClick={() => handleEdit(user)}>Sửa</button>
-                            <button onClick={() => handleDelete(user.id)}>Xóa</button>
-                        </div>
-                    </li>
-                ))}
-            </ul>
+                <div className="card">
+                    {users.length === 0 ? (
+                        <p className="empty">Chưa có người dùng nào.</p>
+                    ) : (
+                        <ul className="user-list">
+                            {users.map(user => (
+                                <li key={user.id} className={`user-item ${editingUser?.id === user.id ? 'active' : ''}`}>
+                                    <div className="avatar">{user.name?.charAt(0).toUpperCase()}</div>
+                                    <div className="user-info">
+                                        <strong>{user.name}</strong>
+                                        <span>{user.email}</span>
+                                    </div>
+                                    <span className={`badge ${user.role === 'Admin' ? 'badge-admin' : ''}`}>
+                                        {user.role}
+                                    </span>
+                                    <div className="actions">
+                                        <button className="btn btn-sm" onClick={() => handleEdit(user)}>Sửa</button>
+                                        <button className="btn btn-sm btn-danger" onClick={() => handleDelete(user.id)}>Xóa</button>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            </main>
         </div>
     );
 }

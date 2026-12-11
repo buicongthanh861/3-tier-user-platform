@@ -79,7 +79,7 @@ function App() {
             <nav className="navbar">
                 <div className="brand">
                     <span className="brand-logo">CT</span>
-                    Cong Thanh DevOps 861
+                    Cong Thanh DevOps 2027
                 </div>
                 <a className="nav-link" href="/">Trang chủ</a>
             </nav>

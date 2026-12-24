@@ -79,7 +79,7 @@ function App() {
             <nav className="navbar">
                 <div className="brand">
                     <span className="brand-logo">CT</span>
-                    Chuc mung nam moi 2030
+                    Chuc mung nam moi 3035
                 </div>
                 <a className="nav-link" href="/">Trang chủ</a>
             </nav>
